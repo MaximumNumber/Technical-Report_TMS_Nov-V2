@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}إعداد الفترات الأكاديمية{% endblock %}
+{% block page_title %}إعداد الفترات الأكاديمية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-calendar me-2"></i>إعداد الفترات - {{ dept.name }}</h4>
+  <a href="{% url 'cm_academic_periods' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-arrow-right me-1"></i>رجوع
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header" style="background:#17616c;color:#fff;">
+        <i class="fas fa-plus me-2"></i>إضافة فترة أكاديمية
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">السنة الدراسية</label>
+            <select name="year_id" class="form-select" required>
+              <option value="">اختر السنة...</option>
+              {% for year in years %}
+              <option value="{{ year.pk }}">{{ year.year_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">الفصل الدراسي</label>
+            <select name="semester_type" class="form-select" required>
+              <option value="1">الفصل الأول</option>
+              <option value="2">الفصل الثاني</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-tms w-100">
+            <i class="fas fa-plus me-2"></i>إضافة
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header" style="background:#f8f9fa;">
+        <strong>الفترات الموجودة لـ {{ dept.name }}</strong>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>السنة</th><th>الفصل</th><th>الإجراءات</th></tr>
+          </thead>
+          <tbody>
+            {% for period in existing_periods %}
+            <tr>
+              <td>{{ period.year.year_name }}</td>
+              <td>{% if period.semester_type == '1' %}الفصل الأول{% else %}الفصل الثاني{% endif %}</td>
+              <td>
+                <a href="{% url 'cm_lecture_schedule' %}?period_id={{ period.pk }}" class="btn btn-sm btn-outline-success" title="الجدول">
+                  <i class="fas fa-calendar-week"></i>
+                </a>
+                <a href="{% url 'cm_period_delete' period.pk %}" class="btn btn-sm btn-outline-danger">
+                  <i class="fas fa-trash"></i>
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-3">لا توجد فترات بعد</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

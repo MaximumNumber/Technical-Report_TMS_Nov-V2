@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}طلبات تغيير المواعيد{% endblock %}
+{% block page_title %}طلباتي لتغيير المواعيد{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-exchange-alt me-2"></i>طلبات تغيير المواعيد</h4>
+  <a href="{% url 'professor_request_add' %}" class="btn btn-tms btn-sm"><i class="fas fa-plus me-1"></i>طلب جديد</a>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>المادة</th><th>الموعد الأصلي</th><th>الموعد الجديد</th><th>الحالة</th><th>ملاحظات الإدارة</th><th>التاريخ</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for req in requests %}
+        <tr>
+          <td class="fw-semibold">{{ req.course_name }}</td>
+          <td class="small">
+            {% if req.original_day %}
+            {% with d=req.original_day %}{% if d == 'Saturday' %}السبت{% elif d == 'Sunday' %}الأحد{% elif d == 'Monday' %}الاثنين{% elif d == 'Tuesday' %}الثلاثاء{% elif d == 'Wednesday' %}الأربعاء{% elif d == 'Thursday' %}الخميس{% endif %}{% endwith %}
+            {% if req.original_time_start %} {{ req.original_time_start|time:"H:i" }}-{{ req.original_time_end|time:"H:i" }}{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td class="small">
+            {% with d=req.day %}{% if d == 'Saturday' %}السبت{% elif d == 'Sunday' %}الأحد{% elif d == 'Monday' %}الاثنين{% elif d == 'Tuesday' %}الثلاثاء{% elif d == 'Wednesday' %}الأربعاء{% elif d == 'Thursday' %}الخميس{% endif %}{% endwith %}
+            {% if req.time_start %} {{ req.time_start|time:"H:i" }}-{{ req.time_end|time:"H:i" }}{% endif %}
+            {% if req.room %}<br>{{ req.room.name }}{% endif %}
+          </td>
+          <td>
+            {% if req.status == 'pending' %}<span class="badge bg-warning text-dark">قيد الانتظار</span>
+            {% elif req.status == 'approved' %}<span class="badge bg-success">موافق</span>
+            {% else %}<span class="badge bg-danger">مرفوض</span>{% endif %}
+          </td>
+          <td class="small text-muted">{{ req.admin_notes|default:"—" }}</td>
+          <td class="small text-muted">{{ req.created_at|date:"Y-m-d" }}</td>
+          <td>
+            {% if req.status == 'pending' %}
+            <a href="{% url 'professor_request_delete' req.pk %}" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">لا توجد طلبات</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

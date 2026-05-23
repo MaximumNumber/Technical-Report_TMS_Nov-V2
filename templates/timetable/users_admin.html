@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}المستخدمون{% endblock %}
+{% block page_title %}إدارة المستخدمين{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-users me-2"></i>المستخدمون</h4>
+  <a href="{% url 'college_manager_add' %}" class="btn btn-tms btn-sm"><i class="fas fa-plus me-1"></i> إضافة مدير كلية</a>
+</div>
+
+<div class="mb-3 d-flex gap-2 align-items-center flex-wrap">
+  <span class="small text-muted">تصفية:</span>
+  <a href="{% url 'user_list_admin' %}" class="btn btn-sm {% if not selected_type %}btn-tms{% else %}btn-outline-secondary{% endif %}">الكل</a>
+  <a href="{% url 'user_list_admin' %}?type=system_manager" class="btn btn-sm {% if selected_type == 'system_manager' %}btn-tms{% else %}btn-outline-secondary{% endif %}">مديرو النظام</a>
+  <a href="{% url 'user_list_admin' %}?type=college_manager" class="btn btn-sm {% if selected_type == 'college_manager' %}btn-tms{% else %}btn-outline-secondary{% endif %}">مديرو الكليات</a>
+  <a href="{% url 'user_list_admin' %}?type=professor" class="btn btn-sm {% if selected_type == 'professor' %}btn-tms{% else %}btn-outline-secondary{% endif %}">الأساتذة</a>
+  <a href="{% url 'user_list_admin' %}?type=student" class="btn btn-sm {% if selected_type == 'student' %}btn-tms{% else %}btn-outline-secondary{% endif %}">الطلاب</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>#</th><th>الاسم الكامل</th><th>اسم المستخدم</th><th>البريد</th><th>النوع</th><th>الكلية/القسم</th><th>الحالة</th><th>الإجراءات</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="fw-semibold">{{ u.full_name }}</td>
+          <td><code>{{ u.username }}</code></td>
+          <td class="small">{{ u.email|default:"—" }}</td>
+          <td>
+            {% if u.user_type == 'system_manager' %}<span class="badge bg-danger">مدير النظام</span>
+            {% elif u.user_type == 'college_manager' %}<span class="badge" style="background:#17616c;">مدير الكلية</span>
+            {% elif u.user_type == 'professor' %}<span class="badge bg-primary">أستاذ</span>
+            {% else %}<span class="badge bg-secondary">طالب</span>
+            {% endif %}
+          </td>
+          <td class="small">{% if u.college %}{{ u.college.name }}{% elif u.department %}{{ u.department.name }}{% else %}—{% endif %}</td>
+          <td>{% if u.is_active %}<span class="badge bg-success">نشط</span>{% else %}<span class="badge bg-secondary">معطل</span>{% endif %}</td>
+          <td>
+            {% if u.user_type != 'system_manager' %}
+            <a href="{% url 'user_delete_admin' u.pk %}" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">لا يوجد مستخدمون</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

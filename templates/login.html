@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}تسجيل الدخول - نظام الجداول الدراسية{% endblock %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #17616c 0%, #0f4a54 50%, #2c9aaa 100%);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5 col-sm-8">
+        <div class="text-center text-white mb-4">
+          <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">🎓</div>
+          <h3 class="fw-bold">نظام إدارة الجداول الدراسية</h3>
+          <p class="opacity-75 mb-0">جامعة السودان للعلوم والتكنولوجيا</p>
+        </div>
+        <div class="card shadow-lg border-0" style="border-radius: 16px;">
+          <div class="card-body p-4">
+            <h5 class="text-center mb-4 fw-bold" style="color: #17616c;">تسجيل الدخول</h5>
+
+            {% if messages %}
+              {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show py-2" role="alert">
+                  <i class="fas fa-exclamation-circle me-1"></i> {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">{{ form.username.label }}</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fas fa-user text-muted"></i></span>
+                  {{ form.username }}
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-semibold small">{{ form.password.label }}</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fas fa-lock text-muted"></i></span>
+                  {{ form.password }}
+                </div>
+              </div>
+              <button type="submit" class="btn w-100 fw-bold py-2" style="background: #17616c; color: #fff; border-radius: 8px;">
+                <i class="fas fa-sign-in-alt me-2"></i> دخول
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="text-center mt-3">
+          <a href="{% url 'public_schedule' %}" class="text-white-50 small text-decoration-none">
+            <i class="fas fa-globe me-1"></i> عرض الجدول العام بدون تسجيل دخول
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

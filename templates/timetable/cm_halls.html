@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}المعامل{% endblock %}
+{% block page_title %}إدارة المعامل{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-flask me-2"></i>معامل {{ college.name }}</h4>
+  <a href="{% url 'cm_hall_add' %}" class="btn btn-tms btn-sm"><i class="fas fa-plus me-1"></i>معمل جديد</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header" style="background:#17616c;color:#fff;">المعامل المتاحة للكلية</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>#</th><th>اسم المعمل</th><th>الرمز</th><th>السعة</th><th>الكلية الأصلية</th><th>النوع</th><th>الإجراءات</th></tr>
+      </thead>
+      <tbody>
+        {% for ch in college_halls %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="fw-semibold">{{ ch.hall.name }}</td>
+          <td><span class="badge bg-secondary">{{ ch.hall.code }}</span></td>
+          <td>{{ ch.hall.capacity }} مقعد</td>
+          <td>{{ ch.hall.college.name }}</td>
+          <td>{% if ch.relation_type == 'owner' %}<span class="badge bg-success">مالك</span>{% else %}<span class="badge bg-info">مشارك</span>{% endif %}</td>
+          <td>
+            {% if ch.relation_type == 'owner' %}
+            <a href="{% url 'cm_hall_edit' ch.hall.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+            {% endif %}
+            <a href="{% url 'cm_hall_remove' ch.hall.pk %}" class="btn btn-sm btn-outline-danger"><i class="fas fa-unlink"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">لا توجد معامل</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if available_halls %}
+<div class="card">
+  <div class="card-header" style="background:#f8f9fa;"><i class="fas fa-link me-2"></i><strong>إضافة معمل من كلية أخرى</strong></div>
+  <div class="card-body">
+    <form method="post" action="{% url 'cm_hall_assign' %}" class="d-flex gap-2 flex-wrap align-items-end">
+      {% csrf_token %}
+      <div>
+        <label class="form-label small">المعمل</label>
+        <select name="hall_id" class="form-select" style="min-width:280px;">
+          {% for hall in available_halls %}
+          <option value="{{ hall.pk }}">{{ hall.name }} ({{ hall.code }}) - {{ hall.college.name }} - {{ hall.capacity }} مقعد</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-outline-secondary"><i class="fas fa-link me-1"></i>إضافة</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

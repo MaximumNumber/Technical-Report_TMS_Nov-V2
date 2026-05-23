@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load timetable_tags %}
+{% block title %}تقرير جدول الأستاذ{% endblock %}
+{% block page_title %}تقرير جدول الأستاذ{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-file-alt me-2"></i>تقرير جدول الأستاذ</h4>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="get" class="d-flex gap-3 align-items-end flex-wrap">
+      <div style="flex:1;min-width:250px;">
+        <label class="form-label fw-semibold small">اختر الأستاذ</label>
+        <select name="professor_id" class="form-select">
+          <option value="">اختر أستاذاً...</option>
+          {% for prof in professors %}
+          <option value="{{ prof.pk }}" {% if professor and professor.pk == prof.pk %}selected{% endif %}>
+            {{ prof.name }} - {{ prof.position }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-tms"><i class="fas fa-search me-1"></i>عرض</button>
+    </form>
+  </div>
+</div>
+
+{% if professor %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div class="stat-icon" style="background:#e8f4f6;color:#17616c;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">
+    <i class="fas fa-user-tie"></i>
+  </div>
+  <div>
+    <h5 class="mb-0">{{ professor.name }}</h5>
+    <span class="badge bg-primary">{{ professor.position }}</span>
+  </div>
+  <div class="ms-auto">
+    <span class="badge bg-light text-dark">{{ lectures|length }} محاضرة</span>
+    <span class="badge bg-warning text-dark ms-1">{{ labs|length }} معمل</span>
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="card mb-4">
+  <div class="card-header" style="background:#17616c;color:#fff;"><i class="fas fa-table me-2"></i>الجدول الأسبوعي</div>
+  <div class="table-responsive">
+    <table class="table table-bordered schedule-table mb-0">
+      <thead>
+        <tr>{% for day in day_order %}<th class="text-center">{{ day_names|get_item:day }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        <tr>
+          {% for day in day_order %}
+          <td class="align-top p-2" style="min-width:130px;">
+            {% for lec in lectures %}{% if lec.day_of_week == day %}
+            <div class="lecture-block mb-1">
+              <div class="fw-bold" style="font-size:0.82rem;">{{ lec.course.course_name }}</div>
+              <div class="text-muted" style="font-size:0.75rem;">{{ lec.start_time|time:"H:i" }}-{{ lec.end_time|time:"H:i" }}</div>
+              <div style="font-size:0.75rem;"><i class="fas fa-door-open fa-xs me-1"></i>{{ lec.room.name }}</div>
+            </div>
+            {% endif %}{% endfor %}
+            {% for lab in labs %}{% if lab.day_of_week == day %}
+            <div class="lab-block mb-1">
+              <div class="fw-bold" style="font-size:0.82rem;">{{ lab.course.course_name }}</div>
+              <div class="text-muted" style="font-size:0.75rem;">{{ lab.start_time|time:"H:i" }}-{{ lab.end_time|time:"H:i" }}</div>
+              <div style="font-size:0.75rem;"><i class="fas fa-flask fa-xs me-1"></i>{{ lab.hall.name }}</div>
+            </div>
+            {% endif %}{% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header" style="background:#e8f4f6;"><strong>المحاضرات</strong></div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>المادة</th><th>القسم</th><th>اليوم</th><th>الوقت</th><th>القاعة</th></tr></thead>
+          <tbody>
+            {% for lec in lectures %}
+            <tr>
+              <td>{{ lec.course.course_name }}</td>
+              <td class="small">{{ lec.department.name }}</td>
+              <td>{{ lec.day_of_week|day_arabic }}</td>
+              <td class="small">{{ lec.start_time|time:"H:i" }}-{{ lec.end_time|time:"H:i" }}</td>
+              <td>{{ lec.room.name }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="text-center text-muted">لا توجد محاضرات</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header" style="background:#fef9e7;"><strong>المعامل</strong></div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>المادة</th><th>اليوم</th><th>الوقت</th><th>المعمل</th></tr></thead>
+          <tbody>
+            {% for lab in labs %}
+            <tr>
+              <td>{{ lab.course.course_name }}</td>
+              <td>{{ lab.day_of_week|day_arabic }}</td>
+              <td class="small">{{ lab.start_time|time:"H:i" }}-{{ lab.end_time|time:"H:i" }}</td>
+              <td>{{ lab.hall.name }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted">لا توجد معامل</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

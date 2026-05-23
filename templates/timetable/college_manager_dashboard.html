@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}لوحة تحكم مدير الكلية{% endblock %}
+{% block page_title %}{{ college.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-tachometer-alt me-2"></i>لوحة تحكم - {{ college.name }}</h4>
+  {% if deadline %}
+  <span class="badge bg-warning text-dark fs-6">
+    <i class="fas fa-clock me-1"></i> الموعد النهائي: {{ deadline.deadline_date }}
+  </span>
+  {% endif %}
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-md-4 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f4f6;color:#17616c;"><i class="fas fa-sitemap"></i></div>
+      <div><div class="stat-value">{{ stats.departments }}</div><div class="stat-label">الأقسام</div></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-4 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fde8e8;color:#c0392b;"><i class="fas fa-chalkboard-teacher"></i></div>
+      <div><div class="stat-value">{{ stats.professors }}</div><div class="stat-label">الأساتذة</div></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-4 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#eef2ff;color:#5c6bc0;"><i class="fas fa-calendar-week"></i></div>
+      <div><div class="stat-value">{{ stats.lecture_schedules }}</div><div class="stat-label">محاضرات</div></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-4 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fff8e1;color:#f0a500;"><i class="fas fa-flask"></i></div>
+      <div><div class="stat-value">{{ stats.lab_schedules }}</div><div class="stat-label">معامل</div></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-4 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#f0f9eb;color:#52c41a;"><i class="fas fa-door-open"></i></div>
+      <div><div class="stat-value">{{ stats.rooms }}</div><div class="stat-label">القاعات</div></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-4 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f8f5;color:#27ae60;"><i class="fas fa-microscope"></i></div>
+      <div><div class="stat-value">{{ stats.halls }}</div><div class="stat-label">المعامل</div></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-4 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fce4ec;color:#e91e63;"><i class="fas fa-exchange-alt"></i></div>
+      <div><div class="stat-value">{{ stats.pending_requests }}</div><div class="stat-label">طلبات معلقة</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Quick Actions -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header" style="background:#17616c;color:#fff;"><i class="fas fa-bolt me-2"></i>إجراءات سريعة</div>
+      <div class="card-body">
+        <div class="d-grid gap-2">
+          <a href="{% url 'cm_lecture_add' %}" class="btn btn-tms btn-sm">
+            <i class="fas fa-plus me-2"></i>إضافة محاضرة
+          </a>
+          <a href="{% url 'cm_lab_add' %}" class="btn btn-outline-warning btn-sm">
+            <i class="fas fa-plus me-2"></i>إضافة جدول معمل
+          </a>
+          <a href="{% url 'cm_instructor_add' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-user-plus me-2"></i>إضافة أستاذ
+          </a>
+          <a href="{% url 'cm_department_add' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-plus me-2"></i>إضافة قسم
+          </a>
+          <a href="{% url 'cm_course_add' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-book me-2"></i>إضافة مادة
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Requests -->
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center" style="background:#fff3cd;">
+        <span><i class="fas fa-exchange-alt me-2" style="color:#856404;"></i><strong>طلبات تغيير المواعيد المعلقة</strong></span>
+        <a href="{% url 'cm_requests_list' %}" class="btn btn-sm btn-warning">عرض الكل</a>
+      </div>
+      <div class="card-body p-0">
+        {% if pending_requests %}
+          <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light">
+                <tr><th>الأستاذ</th><th>المادة</th><th>اليوم الجديد</th><th>التاريخ</th><th></th></tr>
+              </thead>
+              <tbody>
+                {% for req in pending_requests %}
+                <tr>
+                  <td>{{ req.professor.name }}</td>
+                  <td>{{ req.course_name }}</td>
+                  <td>
+                    {% with day=req.day %}
+                      {% if day == 'Saturday' %}السبت{% elif day == 'Sunday' %}الأحد{% elif day == 'Monday' %}الاثنين{% elif day == 'Tuesday' %}الثلاثاء{% elif day == 'Wednesday' %}الأربعاء{% elif day == 'Thursday' %}الخميس{% endif %}
+                    {% endwith %}
+                  </td>
+                  <td class="small text-muted">{{ req.created_at|date:"Y-m-d" }}</td>
+                  <td>
+                    <a href="{% url 'cm_request_approve' req.pk %}" class="btn btn-xs btn-success btn-sm py-0 px-2">
+                      <i class="fas fa-check"></i>
+                    </a>
+                    <a href="{% url 'cm_request_reject' req.pk %}" class="btn btn-xs btn-danger btn-sm py-0 px-2">
+                      <i class="fas fa-times"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="fas fa-check-circle fa-2x mb-2 text-success"></i>
+            <p class="mb-0">لا توجد طلبات معلقة</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}تسجيل محاضرة{% endblock %}
+{% block page_title %}تسجيل محاضرة مُدَرَّسة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header" style="background:#17616c;color:#fff;">
+        <i class="fas fa-check-circle me-2"></i>تسجيل محاضرة كمُدَرَّسة
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-4 p-3 rounded" style="background:#e8f4f6;">
+          <div class="fw-bold">{{ schedule.course.course_name }}</div>
+          <div class="small text-muted">{{ schedule.department.name }}</div>
+          <div class="small">
+            {{ schedule.get_day_of_week_display }} — {{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}
+          </div>
+          <div class="small"><i class="fas fa-door-open me-1"></i>{{ schedule.room.name }}</div>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">تاريخ المحاضرة</label>
+            <input type="date" name="taught_date" class="form-control" value="{{ today }}" required>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success px-4">
+              <i class="fas fa-check me-2"></i>تسجيل
+            </button>
+            <a href="{% url 'professor_schedule' %}" class="btn btn-outline-secondary px-4">إلغاء</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

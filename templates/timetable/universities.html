@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}الجامعات{% endblock %}
+{% block page_title %}إدارة الجامعات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-university me-2"></i>الجامعات</h4>
+  <a href="{% url 'university_add' %}" class="btn btn-tms btn-sm">
+    <i class="fas fa-plus me-1"></i> إضافة جامعة
+  </a>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>#</th><th>اسم الجامعة</th><th>الرمز</th><th>سنة التأسيس</th><th>الفروع</th><th>الإجراءات</th></tr>
+      </thead>
+      <tbody>
+        {% for uni in universities %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="fw-semibold">{{ uni.name }}</td>
+          <td><span class="badge bg-secondary">{{ uni.code }}</span></td>
+          <td>{{ uni.established_year|default:"—" }}</td>
+          <td><span class="badge" style="background:#17616c;">{{ uni.branch_count }}</span></td>
+          <td>
+            <a href="{% url 'university_edit' uni.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+            <a href="{% url 'university_delete' uni.pk %}" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></a>
+            <a href="{% url 'branch_list' %}?university_id={{ uni.pk }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-code-branch"></i> الفروع</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">لا توجد جامعات مضافة بعد</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

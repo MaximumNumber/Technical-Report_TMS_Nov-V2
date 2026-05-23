@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}مراجعة الطلب{% endblock %}
+{% block page_title %}مراجعة طلب تغيير الموعد{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header {% if action == 'approve' %}bg-success{% else %}bg-danger{% endif %} text-white">
+        <i class="fas fa-{% if action == 'approve' %}check{% else %}times{% endif %}-circle me-2"></i>
+        {% if action == 'approve' %}الموافقة على الطلب{% else %}رفض الطلب{% endif %}
+      </div>
+      <div class="card-body">
+        <h6 class="text-muted mb-3">تفاصيل الطلب</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <div class="p-3 bg-light rounded">
+              <div class="small text-muted">الأستاذ</div>
+              <div class="fw-bold">{{ request_obj.professor.name }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 bg-light rounded">
+              <div class="small text-muted">المادة</div>
+              <div class="fw-bold">{{ request_obj.course_name }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3" style="background:#fde8e8;border-radius:8px;">
+              <div class="small text-danger fw-bold">الموعد الأصلي</div>
+              <div>{{ request_obj.original_day|default:"غير محدد" }}</div>
+              {% if request_obj.original_time_start %}
+              <div>{{ request_obj.original_time_start|time:"H:i" }} - {{ request_obj.original_time_end|time:"H:i" }}</div>
+              {% endif %}
+              {% if request_obj.original_room %}<div>{{ request_obj.original_room.name }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3" style="background:#d1e7dd;border-radius:8px;">
+              <div class="small text-success fw-bold">الموعد الجديد المطلوب</div>
+              <div>
+                {% with d=request_obj.day %}
+                  {% if d == 'Saturday' %}السبت{% elif d == 'Sunday' %}الأحد{% elif d == 'Monday' %}الاثنين{% elif d == 'Tuesday' %}الثلاثاء{% elif d == 'Wednesday' %}الأربعاء{% elif d == 'Thursday' %}الخميس{% endif %}
+                {% endwith %}
+              </div>
+              {% if request_obj.time_start %}
+              <div>{{ request_obj.time_start|time:"H:i" }} - {{ request_obj.time_end|time:"H:i" }}</div>
+              {% endif %}
+              {% if request_obj.room %}<div>{{ request_obj.room.name }}</div>{% endif %}
+            </div>
+          </div>
+          {% if request_obj.notes %}
+          <div class="col-12">
+            <div class="p-3 bg-light rounded">
+              <div class="small text-muted">ملاحظات الأستاذ</div>
+              <div>{{ request_obj.notes }}</div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">
+              {% if action == 'approve' %}ملاحظات (اختياري){% else %}سبب الرفض *{% endif %}
+            </label>
+            <textarea name="admin_notes" class="form-control" rows="3" {% if action == 'reject' %}required{% endif %}
+              placeholder="{% if action == 'approve' %}ملاحظات إضافية...{% else %}اذكر سبب الرفض...{% endif %}"></textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn {% if action == 'approve' %}btn-success{% else %}btn-danger{% endif %} px-4">
+              <i class="fas fa-{% if action == 'approve' %}check{% else %}times{% endif %} me-2"></i>
+              {% if action == 'approve' %}موافقة{% else %}رفض{% endif %}
+            </button>
+            <a href="{% url 'cm_requests_list' %}" class="btn btn-outline-secondary px-4">إلغاء</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

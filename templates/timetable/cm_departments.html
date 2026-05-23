@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}الأقسام{% endblock %}
+{% block page_title %}إدارة الأقسام{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-sitemap me-2"></i>أقسام {{ college.name }}</h4>
+  <div class="d-flex gap-2">
+    <a href="{% url 'cm_department_add' %}" class="btn btn-tms btn-sm"><i class="fas fa-plus me-1"></i>قسم جديد</a>
+  </div>
+</div>
+
+<!-- Current College Departments -->
+<div class="card mb-4">
+  <div class="card-header" style="background:#17616c;color:#fff;">
+    <i class="fas fa-list me-2"></i>أقسام الكلية
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>#</th><th>اسم القسم</th><th>نوع البرنامج</th><th>البرنامج الأكاديمي</th><th>عدد الفصول</th><th>الإجراءات</th></tr>
+      </thead>
+      <tbody>
+        {% for cd in college_depts %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="fw-semibold">{{ cd.department.name }}</td>
+          <td>{{ cd.department.program_type }}</td>
+          <td>{{ cd.department.academic_program|default:"—" }}</td>
+          <td>{{ cd.department.total_semesters }}</td>
+          <td>
+            <a href="{% url 'cm_department_edit' cd.department.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+            <a href="{% url 'cm_academic_period_setup' cd.department.pk %}" class="btn btn-sm btn-outline-info" title="إعداد السنوات">
+              <i class="fas fa-calendar"></i>
+            </a>
+            <a href="{% url 'cm_department_delete' cd.department.pk %}" class="btn btn-sm btn-outline-danger"><i class="fas fa-times"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">لا توجد أقسام مضافة</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Assign existing department -->
+{% if all_depts %}
+<div class="card">
+  <div class="card-header" style="background:#f8f9fa;">
+    <i class="fas fa-link me-2"></i><strong>إضافة قسم موجود للكلية</strong>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{% url 'cm_department_assign' %}" class="d-flex gap-2 align-items-end flex-wrap">
+      {% csrf_token %}
+      <div>
+        <label class="form-label small fw-semibold">اختر قسماً موجوداً</label>
+        <select name="department_id" class="form-select" style="min-width:250px;">
+          {% for dept in all_depts %}
+          <option value="{{ dept.pk }}">{{ dept.name }} - {{ dept.program_type }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-outline-secondary">
+        <i class="fas fa-link me-1"></i>إضافة للكلية
+      </button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

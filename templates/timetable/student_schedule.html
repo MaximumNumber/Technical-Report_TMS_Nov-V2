@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load timetable_tags %}
+{% block title %}جدولي الدراسي{% endblock %}
+{% block page_title %}جدولي الدراسي{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4><i class="fas fa-calendar-alt me-2"></i>جدولي الدراسي</h4>
+  <div class="text-muted small">
+    {{ student.name }} — {{ period.department.name }} / {{ period.year.year_name }} / فصل {{ period.semester_type }}
+  </div>
+</div>
+
+{% if notifications %}
+<div class="alert alert-info mb-3">
+  <strong><i class="fas fa-bell me-1"></i> إشعارات:</strong>
+  {% for n in notifications|slice:":3" %}
+    <div class="small mt-1">• {{ n.message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card mb-4">
+  <div class="card-header" style="background:#17616c;color:#fff;">
+    <i class="fas fa-table me-2"></i>الجدول الأسبوعي - {{ period.department.name }}
+    <span class="badge bg-light text-dark ms-2">{{ period.year.year_name }} - فصل {{ period.semester_type }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-bordered schedule-table mb-0">
+      <thead>
+        <tr>
+          {% for day in day_order %}
+          <th class="text-center">{{ day_names|get_item:day }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          {% for day in day_order %}
+          <td class="align-top p-2" style="min-width:130px;">
+            {% for item in schedule_grid|get_item:day %}
+              {% if item.type == 'lecture' %}
+              <div class="lecture-block mb-1">
+                <div class="fw-bold" style="color:#17616c;">{{ item.obj.course.course_name }}</div>
+                <div class="small text-muted">{{ item.obj.start_time|time:"H:i" }} - {{ item.obj.end_time|time:"H:i" }}</div>
+                <div class="small"><i class="fas fa-user-tie fa-xs me-1"></i>{{ item.obj.professor.name }}</div>
+                <div class="small"><i class="fas fa-door-open fa-xs me-1"></i>{{ item.obj.room.name }}</div>
+              </div>
+              {% else %}
+              <div class="lab-block mb-1">
+                <div class="fw-bold" style="color:#e67e22;">{{ item.obj.course.course_name }}</div>
+                <div class="small text-muted">{{ item.obj.start_time|time:"H:i" }} - {{ item.obj.end_time|time:"H:i" }}</div>
+                <div class="small"><i class="fas fa-user-tie fa-xs me-1"></i>{{ item.obj.professor.name }}</div>
+                <div class="small"><i class="fas fa-flask fa-xs me-1"></i>{{ item.obj.hall.name }}</div>
+                {% if item.obj.group_number %}
+                <div class="small badge bg-light text-dark">مجموعة {{ item.obj.group_number }}</div>
+                {% endif %}
+              </div>
+              {% endif %}
+            {% empty %}
+              <div class="text-muted text-center py-2" style="font-size:0.8rem;">—</div>
+            {% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header" style="background:#e8f4f6;">
+        <i class="fas fa-chalkboard me-2" style="color:#17616c;"></i><strong>المحاضرات</strong>
+        <span class="badge ms-2" style="background:#17616c;">{{ lectures|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>المادة</th><th>الأستاذ</th><th>اليوم</th><th>الوقت</th><th>القاعة</th></tr>
+          </thead>
+          <tbody>
+            {% for lec in lectures %}
+            <tr>
+              <td>{{ lec.course.course_name }}</td>
+              <td class="small">{{ lec.professor.name }}</td>
+              <td>{{ lec.day_of_week|day_arabic }}</td>
+              <td class="small">{{ lec.start_time|time:"H:i" }}-{{ lec.end_time|time:"H:i" }}</td>
+              <td class="small">{{ lec.room.name }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted">لا توجد محاضرات</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header" style="background:#fef9e7;">
+        <i class="fas fa-flask me-2" style="color:#e67e22;"></i><strong>المعامل</strong>
+        <span class="badge bg-warning text-dark ms-2">{{ labs|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>المادة</th><th>الأستاذ</th><th>اليوم</th><th>الوقت</th><th>المعمل</th></tr>
+          </thead>
+          <tbody>
+            {% for lab in labs %}
+            <tr>
+              <td>{{ lab.course.course_name }}</td>
+              <td class="small">{{ lab.professor.name }}</td>
+              <td>{{ lab.day_of_week|day_arabic }}</td>
+              <td class="small">{{ lab.start_time|time:"H:i" }}-{{ lab.end_time|time:"H:i" }}</td>
+              <td class="small">{{ lab.hall.name }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted">لا توجد معامل</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
